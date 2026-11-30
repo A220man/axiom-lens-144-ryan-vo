@@ -255,6 +255,7 @@ class GeminiAdapter(LLMAdapter):
         if self._client is None:
             self._client = httpx.AsyncClient(
                 base_url=self.base_url,
+                headers={"x-goog-api-key": self.api_key} if self.api_key else {},
                 timeout=self.timeout,
             )
         return self._client
@@ -302,7 +303,7 @@ class GeminiAdapter(LLMAdapter):
                 ]
             }]
 
-        url = f"/v1beta/models/{self.model}:generateContent?key={self.api_key}"
+        url = f"/v1beta/models/{self.model}:generateContent"
         response = await client.post(url, json=payload)
         response.raise_for_status()
         data = response.json()

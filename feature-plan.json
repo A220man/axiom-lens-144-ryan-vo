@@ -70,15 +70,20 @@
     {
       "id": "llm-adapters",
       "title": "Multi-provider LLM adapters (OpenAI-compatible, Anthropic, Gemini, Ollama)",
-      "status": "in_progress",
+      "status": "done",
       "acceptance": [
         "Provider resolution from config",
         "Structured output via tool calling",
         "Bounded timeouts and redacted errors",
         "Keys only server-side"
       ],
-      "implementation": ["backend/app/services/llm_adapters.py", "backend/app/main.py"],
-      "tests": ["backend/tests/test_llm_adapters.py"]
+      "implementation": [
+        "backend/app/services/llm_adapters.py",
+        "backend/app/main.py"
+      ],
+      "tests": [
+        "backend/tests/test_llm_adapters.py"
+      ]
     },
     {
       "id": "automation-engine",

@@ -40,7 +40,7 @@ Tests: `backend/tests/test_auth.py`, `backend/tests/test_tasks.py`, `backend/tes
 
 ### llm-adapters — Multi-provider LLM adapters (OpenAI-compatible, Anthropic, Gemini, Ollama)
 
-Status: in_progress
+Status: done
 
 Acceptance:
 - Provider resolution from config
