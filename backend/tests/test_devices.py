@@ -1,7 +1,48 @@
 """Device management tests."""
 
 import pytest
-from httpx import AsyncClient
+from httpx import AsyncClient, ASGITransport
+from app.main import create_app
+from jose import jwt
+from datetime import datetime, UTC, timedelta
+
+
+TEST_USER_ID = "test-user-123"
+
+
+def create_test_token(user_id: str = TEST_USER_ID) -> str:
+    """Create a test JWT token (no signature verification in demo)."""
+    payload = {
+        "sub": user_id,
+        "preferred_username": "testuser",
+        "email": "test@example.com",
+        "realm_access": {"roles": ["user"]},
+        "exp": datetime.now(UTC) + timedelta(hours=1),
+        "iat": datetime.now(UTC),
+    }
+    # No key needed since verify_signature=False in auth
+    return jwt.encode(payload, "test-secret", algorithm="HS256")
+
+
+TEST_TOKEN = create_test_token()
+
+
+@pytest.fixture
+async def client():
+    app = create_app()
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
+        yield ac
+
+
+@pytest.fixture
+async def auth_client():
+    app = create_app()
+    async with AsyncClient(
+        transport=ASGITransport(app=app),
+        base_url="http://test",
+        headers={"Authorization": f"Bearer {TEST_TOKEN}"}
+    ) as ac:
+        yield ac
 
 
 @pytest.mark.asyncio
@@ -58,3 +99,42 @@ async def test_unauthorized_access(client: AsyncClient):
 
     response = await client.post("/api/v1/devices/emulator-5554/disconnect")
     assert response.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_capture_screenshot(auth_client: AsyncClient):
+    """Test capturing a screenshot of a connected device."""
+    # First connect a device
+    await auth_client.post("/api/v1/devices/emulator-5554/connect")
+    
+    # Capture screenshot with default format (png)
+    response = await auth_client.post("/api/v1/devices/emulator-5554/screenshot")
+    assert response.status_code == 200
+    data = response.json()
+    assert "image_base64" in data
+    assert data["format"] == "png"
+    assert data["device_id"] == "emulator-5554"
+    # Verify it's valid base64
+    import base64
+    base64.b64decode(data["image_base64"])
+
+
+@pytest.mark.asyncio
+async def test_capture_screenshot_unauthenticated(client: AsyncClient):
+    """Test that screenshot endpoint requires authentication."""
+    response = await client.post("/api/v1/devices/emulator-5554/screenshot")
+    assert response.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_capture_screenshot_jpeg_format(auth_client: AsyncClient):
+    """Test capturing a screenshot in jpeg format."""
+    await auth_client.post("/api/v1/devices/emulator-5554/connect")
+    response = await auth_client.post("/api/v1/devices/emulator-5554/screenshot?format=jpeg")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["format"] == "jpeg"
+    assert "image_base64" in data
+    # Verify it's valid base64
+    import base64
+    base64.b64decode(data["image_base64"])

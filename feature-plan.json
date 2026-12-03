@@ -88,15 +88,22 @@
     {
       "id": "automation-engine",
       "title": "Core automation engine with device observation and action execution",
-      "status": "planned",
+      "status": "in_progress",
       "acceptance": [
         "Device connection and screenshot capture",
         "UI hierarchy parsing",
         "Tap/swipe/text input actions",
         "Task execution loop with perception->planning->action->verification"
       ],
-      "implementation": [],
-      "tests": []
+      "implementation": [
+        "backend/app/api/devices.py (screenshot endpoint)",
+        "backend/tests/test_devices.py (screenshot tests)"
+      ],
+      "tests": [
+        "backend/tests/test_devices.py::test_capture_screenshot",
+        "backend/tests/test_devices.py::test_capture_screenshot_unauthenticated",
+        "backend/tests/test_devices.py::test_capture_screenshot_jpeg_format"
+      ]
     },
     {
       "id": "web-console",
