@@ -54,13 +54,17 @@ Tests: `backend/tests/test_llm_adapters.py`
 
 ### automation-engine — Core automation engine with device observation and action execution
 
-Status: planned
+Status: in_progress
 
 Acceptance:
 - Device connection and screenshot capture
 - UI hierarchy parsing
 - Tap/swipe/text input actions
 - Task execution loop with perception->planning->action->verification
+
+Implementation: `backend/app/api/devices.py (screenshot endpoint)`, `backend/tests/test_devices.py (screenshot tests)`
+
+Tests: `backend/tests/test_devices.py::test_capture_screenshot`, `backend/tests/test_devices.py::test_capture_screenshot_unauthenticated`, `backend/tests/test_devices.py::test_capture_screenshot_jpeg_format`
 
 ### web-console — Web console for task submission and monitoring
 
