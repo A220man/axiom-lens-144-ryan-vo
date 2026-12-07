@@ -138,3 +138,21 @@ async def test_capture_screenshot_jpeg_format(auth_client: AsyncClient):
     # Verify it's valid base64
     import base64
     base64.b64decode(data["image_base64"])
+
+
+@pytest.mark.asyncio
+async def test_capture_screenshot_unconnected_device(auth_client: AsyncClient):
+    """Test that screenshot endpoint returns 400 when device is not connected."""
+    # Connect a device
+    await auth_client.post("/api/v1/devices/emulator-5554/connect")
+    # Verify it's connected
+    resp = await auth_client.get("/api/v1/devices/emulator-5554")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["status"] == "connected"
+    # Disconnect the device
+    await auth_client.post("/api/v1/devices/emulator-5554/disconnect")
+    # Now capture screenshot - should return 400
+    response = await auth_client.post("/api/v1/devices/emulator-5554/screenshot")
+    assert response.status_code == 400
+    assert "Device not connected" in response.text
