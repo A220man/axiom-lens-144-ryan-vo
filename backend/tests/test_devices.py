@@ -156,3 +156,10 @@ async def test_capture_screenshot_unconnected_device(auth_client: AsyncClient):
     response = await auth_client.post("/api/v1/devices/emulator-5554/screenshot")
     assert response.status_code == 400
     assert "Device not connected" in response.text
+
+@pytest.mark.asyncio
+async def test_capture_screenshot_nonexistent_device(auth_client: AsyncClient):
+    """Test that screenshot endpoint returns 404 when device does not exist."""
+    response = await auth_client.post("/api/v1/devices/nonexistent-device-id/screenshot")
+    assert response.status_code == 404
+    assert "Device not found" in response.text
