@@ -43,3 +43,11 @@ async def auth_client():
         headers={"Authorization": f"Bearer {TEST_TOKEN}"}
     ) as ac:
         yield ac
+
+@pytest.fixture(autouse=True)
+def reset_device_state():
+    """Reset module-level device state before each test to prevent state leakage."""
+    from app.api.devices import _devices
+    _devices.clear()
+    yield
+    _devices.clear()
